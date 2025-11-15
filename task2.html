@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="data:application/manifest+json,{
+        'name': 'Stopwatch Pro',
+        'short_name': 'Stopwatch',
+        'icons': [{'src': 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjMjU2M0VCIi8+CjxwYXRoIGQ9Ik0xNDAgOTZIMTU2VjEwNEgxNDBWOTZaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K', 'sizes': '192x192', 'type': 'image/svg+xml'}],
+        'start_url': '.',
+        'display': 'standalone',
+        'theme_color': '#2563EB',
+        'background_color': '#ffffff'
+    }">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --accent: #2563eb;
+            --accent-gradient: linear-gradient(135deg, #2563eb, #4f46e5);
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --font-family: 'Inter', -apple-system, sans-serif;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border: #334155;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+            --accent: #60a5fa;
+            --accent-gradient: linear-gradient(135deg, #60a5fa, #a78bfa);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        .landing {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eff6ff, #faf5ff);
+            position: relative;
+            transition: background 0.3s ease;
+        }
+        [data-theme="dark"] .landing {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.2;
+            animation: pulse 4s infinite;
+        }
+        .blob1 {
+            top: 80px;
+            left: 40px;
+            width: 288px;
+            height: 288px;
+            background: #60a5fa;
+        }
+        .blob2 {
+            top: 160px;
+            right: 40px;
+            width: 288px;
+            height: 288px;
+            background: #a78bfa;
+            animation-delay: 1s;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        [data-theme="dark"] .nav {
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom-color: var(--border);
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .hero {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 50px;
+            margin-bottom: 20px;
+        }
+        [data-theme="dark"] .badge {
+            background: #1e40af;
+            color: #93c5fd;
+        }
+        .title {
+            font-size: 72px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+        .gradient {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle {
+            font-size: 20px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .btn:hover::before {
+            left: 100%;
+        }
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 60px;
+        }
+        .card {
+            background: var(--bg-primary);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        [data-theme="dark"] .card {
+            background: var(--bg-secondary);
+        }
+        .card h3 {
+            margin: 10px 0;
+            color: var(--text-primary);
+        }
+        .card p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .stopwatch {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            display: none;
+            transition: background 0.3s ease;
+        }
+        .stopwatch.active {
+            display: block;
+        }
+        .header {
+            background: var(--bg-primary);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        [data-theme="dark"] .header {
+            background: var(--bg-secondary);
+        }
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+        .theme-toggle:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+        .main-timer-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        .timer-box {
+            background: var(--bg-primary);
+            padding: 60px 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+        [data-theme="dark"] .timer-box {
+            background: var(--bg-secondary);
+        }
+        .timer-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .progress-ring {
+            position: absolute;
+            z-index: 1;
+        }
+        .progress-ring__circle {
+            transition: stroke-dasharray 0.1s ease;
+            stroke-dasharray: 0 880;
+            stroke: var(--accent);
+        }
+        .timer-display {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            animation: bounce 0.6s ease-out;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .time {
+            font-size: 120px;
+            font-weight: 300;
+            color: var(--text-primary);
+            display: block;
+            line-height: 1;
+        }
+        .ms {
+            font-size: 72px;
+            color: var(--text-muted);
+            display: block;
+            font-weight: 400;
+            line-height: 1;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+        }
+        .control {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow);
+            font-size: 36px;
+        }
+        .control:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+        .start {
+            background: var(--accent-gradient);
+            color: white;
+        }
+        .pause {
+            background: linear-gradient(135deg, var(--warning), #f97316);
+            color: white;
+        }
+        .lap, #resetBtn {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        [data-theme="dark"] .lap, [data-theme="dark"] #resetBtn {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        .control:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            padding: 32px;
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            animation: fadeIn 0.3s ease;
+            width: 100%;
+            max-width: 800px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        [data-theme="dark"] .stats {
+            background: var(--bg-primary);
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+        .stat-value.best { color: var(--success); }
+        .stat-value.worst { color: var(--danger); }
+        .consistency-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .consistency-section .stat-label {
+            margin-right: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .sections-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+            width: 100%;
+        }
+        .laps {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+        [data-theme="dark"] .laps {
+            background: var(--bg-secondary);
+        }
+        .laps-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .laps-header .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+        .laps-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .lap-item {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s ease;
+            animation: slideIn 0.3s ease forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .lap-item:hover {
+            background: var(--bg-tertiary);
+        }
+        [data-theme="dark"] .lap-item:hover {
+            background: var(--bg-primary);
+        }
+        .lap-item.best { background: #f0fdf4; }
+        [data-theme="dark"] .lap-item.best { background: #064e3b; }
+        .lap-item.worst { background: #fef2f2; }
+        [data-theme="dark"] .lap-item.worst { background: #991b1b; }
+        .lap-delete {
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .history {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+        [data-theme="dark"] .history {
+            background: var(--bg-secondary);
+        }
+        .history-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .history-item {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+        }
+        .history-item:hover {
+            background: var(--bg-tertiary);
+        }
+        [data-theme="dark"] .history-item:hover {
+            background: var(--bg-primary);
+        }
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            backdrop-filter: blur(4px);
+            animation: modalFade 0.2s ease;
+        }
+        @keyframes modalFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--bg-primary);
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.95);
+            animation: modalScale 0.2s ease forwards;
+        }
+        @keyframes modalScale {
+            to { transform: scale(1); }
+        }
+        [data-theme="dark"] .modal-content {
+            background: var(--bg-secondary);
+        }
+        .modal-content h3 {
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        .modal-content button {
+            margin: 10px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .hidden {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .title { font-size: 48px; }
+            .time { font-size: 72px; }
+            .ms { font-size: 48px; }
+            .content { padding: 20px 16px; gap: 24px; }
+            .sections-grid { grid-template-columns: 1fr; gap: 24px; }
+            .controls { gap: 16px; }
+            .control { width: 70px; height: 70px; font-size: 28px; }
+            .stats { grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 20px; }
+            .laps-header, .history-header { flex-direction: column; gap: 12px; }
+            .laps-header .btn-group { flex-direction: column; width: 100%; }
+            .header { padding: 12px 16px; }
+            .timer-box { padding: 40px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="landing" class="landing">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+        <div class="nav">
+            <div class="logo">Stopwatch</div>
+        </div>
+        <div class="hero">
+            <div class="badge">The Ultimate Timing Tool</div>
+            <h1 class="title">Time Everything<br><span class="gradient">With Precision</span></h1>
+            <p class="subtitle">Professional-grade stopwatch with advanced lap tracking, analytics, and dark mode</p>
+            <button class="btn btn-primary" onclick="showStopwatch()">Get Started Free</button>
+            <div class="features">
+                <div class="card">
+                    <h3>Centisecond Precision</h3>
+                    <p>Track time down to 0.01 seconds with smooth animations</p>
+                </div>
+                <div class="card">
+                    <h3>Unlimited Laps</h3>
+                    <p>Record, edit, and delete laps with split times</p>
+                </div>
+                <div class="card">
+                    <h3>Advanced Analytics</h3>
+                    <p>Best/worst, average, pace, and consistency metrics</p>
+                </div>
+                <div class="card">
+                    <h3>Export & Persist</h3>
+                    <p>JSON/CSV export; history saved across sessions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="stopwatch" class="stopwatch">
+        <div class="header">
+            <div class="logo">Stopwatch</div>
+            <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙</button>
+            <button class="btn" onclick="showLanding()">Back to Home</button>
+        </div>
+        <div class="content">
+            <div class="main-timer-section">
+                <div class="timer-box">
+                    <div class="timer-container">
+                        <svg class="progress-ring" width="300" height="300">
+                            <circle class="progress-ring__circle" stroke="currentColor" stroke-width="4" fill="transparent" r="140" cx="150" cy="150"/>
+                        </svg>
+                        <div class="timer-display">
+                            <span class="time" id="time" aria-live="polite">00:00:00</span>
+                            <span class="ms" id="ms" aria-live="polite">.00</span>
+                        </div>
+                    </div>
+                    <div class="controls" role="group" aria-label="Timer controls">
+                        <button class="control start" id="startBtn" onclick="toggle()" aria-label="Start/Pause timer (Spacebar)">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                        <button class="control lap" id="lapBtn" onclick="lap()" disabled aria-label="Record lap (L key)">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                        </button>
+                        <button class="control lap" id="resetBtn" onclick="reset()" disabled aria-label="Reset timer (R key)">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="stats" class="stats hidden" role="region" aria-label="Session statistics">
+                    <div class="stat">
+                        <div class="stat-label">Laps</div>
+                        <div class="stat-value" id="total">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Best</div>
+                        <div class="stat-value best" id="best">00:00.00</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Worst</div>
+                        <div class="stat-value worst" id="worst">00:00.00</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Avg</div>
+                        <div class="stat-value" id="avg">00:00.00</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Race</div>
+                        <div class="stat-value" id="race">00:00.00</div>
+                    </div>
+                </div>
+                <div id="consistencySection" class="consistency-section hidden">
+                    <div class="stat-label">CONSISTENCY</div>
+                    <div class="stat-value" id="consistency">100%</div>
+                </div>
+            </div>
+            <div class="sections-grid">
+                <div id="lapsSection" class="laps hidden" role="region" aria-label="Lap times">
+                    <div class="laps-header">
+                        <h2>Lap Times</h2>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="exportData('json')">JSON</button>
+                            <button class="btn btn-primary" onclick="exportData('csv')">CSV</button>
+                        </div>
+                    </div>
+                    <div class="laps-list" id="lapsList" role="list"></div>
+                </div>
+                <div class="history" role="region" aria-label="Session history">
+                    <div class="history-header">
+                        <h2>History</h2>
+                        <button id="deleteBtn" class="btn" onclick="showModal()" style="display:none">Clear All</button>
+                    </div>
+                    <div class="history-list" id="historyList" role="list">
+                        <div style="padding:40px; text-align:center; color:var(--text-muted)">No history yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="modal" class="modal" role="dialog" aria-labelledby="modal-title" aria-hidden="true">
+        <div class="modal-content">
+            <h3 id="modal-title">Clear All History?</h3>
+            <p>This will delete all saved sessions (irreversible).</p>
+            <button onclick="hideModal()" aria-label="Cancel">Cancel</button>
+            <button onclick="deleteAll()" class="btn-danger">Delete All</button>
+        </div>
+    </div>
+    <script>
+        let t = 0, run = false, iv = null, laps = [], hist = [];
+        const progressCircumference = 880; // 2 * π * 140
+        // Load from localStorage
+        function loadHistory() {
+            const saved = localStorage.getItem('stopwatchHistory');
+            if (saved) hist = JSON.parse(saved);
+            updHist();
+        }
+        // Save to localStorage
+        function saveHistory() {
+            localStorage.setItem('stopwatchHistory', JSON.stringify(hist));
+        }
+        // Theme management
+        function toggleTheme() {
+            const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            document.getElementById('themeToggle').textContent = theme === 'dark' ? '🌙' : '☀';
+        }
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? '🌙' : '☀';
+        }
+        // Format time with full ms
+        function fmt(ms) {
+            const h = Math.floor(ms / 3600000).toString().padStart(2, '0');
+            const m = Math.floor((ms % 3600000) / 60000).toString().padStart(2, '0');
+            const s = Math.floor((ms % 60000) / 1000).toString().padStart(2, '0');
+            const msVal = Math.floor((ms % 1000) / 10).toString().padStart(2, '0');
+            return { h, m, s, ms: msVal };
+        }
+        // Update display and progress ring
+        function upd() {
+            const f = fmt(t);
+            document.getElementById('time').textContent = `${f.h}:${f.m}:${f.s}`;
+            document.getElementById('ms').textContent = `.${f.ms}`;
+            const progress = Math.min(t / 3600000 * 100, 100); // Cap at 100% for 1 hour
+            const offset = progressCircumference - (progress / 100 * progressCircumference);
+            document.querySelector('.progress-ring__circle').style.strokeDasharray = `${progressCircumference - offset} ${offset}`;
+        }
+        // Toggle start/pause
+        function toggle() {
+            run = !run;
+            const btn = document.getElementById('startBtn');
+            const timerBox = document.querySelector('.timer-box');
+            if (run) {
+                btn.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+                btn.className = 'control pause';
+                document.getElementById('lapBtn').disabled = false;
+                iv = setInterval(() => {
+                    t += 10;
+                    upd();
+                }, 10);
+                timerBox.style.animation = 'bounce 0.6s ease-out';
+            } else {
+                btn.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+                btn.className = 'control start';
+                document.getElementById('lapBtn').disabled = true;
+                document.getElementById('resetBtn').disabled = false;
+                clearInterval(iv);
+            }
+            announce('Timer ' + (run ? 'started' : 'paused'));
+        }
+        // Record lap
+        function lap() {
+            if (!run) return;
+            const prev = laps.length > 0 ? laps[laps.length - 1].tot : 0;
+            const newLap = { id: Date.now(), n: laps.length + 1, sp: t - prev, tot: t };
+            laps.push(newLap);
+            updLaps();
+            updStats();
+            announce(`Lap ${newLap.n} recorded`);
+        }
+        // Delete lap
+        function deleteLap(id) {
+            laps = laps.filter(l => l.id !== id);
+            laps.forEach((lap, i) => lap.n = i + 1); // Renumber
+            updLaps();
+            updStats();
+            announce('Lap deleted');
+        }
+        // Reset
+        function reset() {
+            if (t > 0) {
+                hist.unshift({ dur: t, laps: [...laps], ts: new Date().toISOString(), efficiency: laps.length > 0 ? t / laps.length : 0 });
+                if (hist.length > 50) hist.pop(); // Increased limit
+                saveHistory();
+                updHist();
+                announce('Session saved to history');
+            }
+            run = false;
+            t = 0;
+            laps = [];
+            clearInterval(iv);
+            upd();
+            document.getElementById('stats').classList.add('hidden');
+            document.getElementById('consistencySection').classList.add('hidden');
+            document.getElementById('lapsSection').classList.add('hidden');
+            document.getElementById('resetBtn').disabled = true;
+            document.querySelector('.progress-ring__circle').style.strokeDasharray = '0 880';
+            announce('Timer reset');
+        }
+        // Update stats with new metrics
+        function updStats() {
+            document.getElementById('stats').classList.remove('hidden');
+            document.getElementById('consistencySection').classList.remove('hidden');
+            if (laps.length === 0) return;
+            const sps = laps.map(l => l.sp);
+            const b = Math.min(...sps);
+            const w = Math.max(...sps);
+            const totalSp = sps.reduce((x, y) => x + y, 0);
+            const a = totalSp / sps.length;
+            const race = t;
+            const variance = sps.reduce((sum, sp) => sum + Math.pow(sp - a, 2), 0) / sps.length;
+            const stdDev = Math.sqrt(variance);
+            const consistency = Math.max(0, (1 - (stdDev / a)) * 100).toFixed(0); // % consistency
+            document.getElementById('total').textContent = laps.length;
+            const bf = fmt(b);
+            document.getElementById('best').textContent = `${bf.m}:${bf.s}.${bf.ms}`;
+            const wf = fmt(w);
+            document.getElementById('worst').textContent = `${wf.m}:${wf.s}.${wf.ms}`;
+            const af = fmt(a);
+            document.getElementById('avg').textContent = `${af.m}:${af.s}.${af.ms}`;
+            const rf = fmt(race);
+            document.getElementById('race').textContent = `${rf.m}:${rf.s}.${rf.ms}`;
+            document.getElementById('consistency').textContent = `${consistency}%`;
+        }
+        // Update laps list
+        function updLaps() {
+            document.getElementById('lapsSection').classList.remove('hidden');
+            if (laps.length === 0) return;
+            const sps = laps.map(l => l.sp);
+            const b = Math.min(...sps);
+            const w = Math.max(...sps);
+            document.getElementById('lapsList').innerHTML = [...laps].reverse().map(lap => {
+                const isBest = lap.sp === b && laps.length > 1;
+                const isWorst = lap.sp === w && laps.length > 1;
+                const f = fmt(lap.sp);
+                return `
+                    <div class="lap-item ${isBest ? 'best' : isWorst ? 'worst' : ''}" role="listitem">
+                        <span>#${lap.n} - ${f.m}:${f.s}.${f.ms}</span>
+                        <button class="lap-delete" onclick="deleteLap(${lap.id})" aria-label="Delete lap ${lap.n}">×</button>
+                    </div>
+                `;
+            }).join('');
+        }
+        // Update history
+        function updHist() {
+            document.getElementById('deleteBtn').style.display = hist.length > 0 ? 'inline-block' : 'none';
+            document.getElementById('historyList').innerHTML = hist.length === 0 ?
+                '<div style="padding:40px; text-align:center; color:var(--text-muted)">No history yet</div>' :
+                hist.map(s => {
+                    const f = fmt(s.dur);
+                    const d = new Date(s.ts);
+                    const eff = fmt(s.efficiency);
+                    return `
+                        <div class="history-item" role="listitem">
+                            ${f.h}:${f.m}:${f.s}.${f.ms} <br>
+                            ${s.laps.length} laps - Pace: ${eff.m}:${eff.s}.${eff.ms} - ${d.toLocaleDateString('en-GB')}
+                        </div>
+                    `;
+                }).join('');
+        }
+        // Export data
+        function exportData(type) {
+            if (laps.length === 0) return announce('No laps to export');
+            const data = {
+                time: t,
+                laps: laps.map(l => ({ n: l.n, split: l.sp, total: l.tot })),
+                date: new Date().toISOString()
+            };
+            let content, filename;
+            if (type === 'csv') {
+                content = 'Lap,Time (ms),Split (ms)\n' + data.laps.map(l => `${l.n},${l.total},${l.split}`).join('\n');
+                filename = 'stopwatch.csv';
+            } else {
+                content = JSON.stringify(data, null, 2);
+                filename = 'stopwatch.json';
+            }
+            const blob = new Blob([content], { type: type === 'csv' ? 'text/csv' : 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            announce(`${type.toUpperCase()} exported`);
+        }
+        // Modal functions
+        function showModal() {
+            document.getElementById('modal').classList.add('active');
+            document.getElementById('modal').setAttribute('aria-hidden', 'false');
+        }
+        function hideModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('modal').setAttribute('aria-hidden', 'true');
+        }
+        function deleteAll() {
+            hist = [];
+            saveHistory();
+            updHist();
+            hideModal();
+            announce('History cleared');
+        }
+        // Keyboard shortcuts
+        document.addEventListener('keydown', e => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            switch (e.key) {
+                case ' ':
+                    e.preventDefault();
+                    toggle();
+                    break;
+                case 'l':
+                case 'L':
+                    if (!document.getElementById('lapBtn').disabled) lap();
+                    break;
+                case 'r':
+                case 'R':
+                    if (!document.getElementById('resetBtn').disabled) reset();
+                    break;
+            }
+        });
+        // ARIA announcement
+        function announce(msg) {
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.style.position = 'absolute';
+            announcement.style.left = '-9999px';
+            announcement.textContent = msg;
+            document.body.appendChild(announcement);
+            setTimeout(() => document.body.removeChild(announcement), 1000);
+        }
+        // Navigation
+        function showStopwatch() {
+            document.getElementById('landing').style.display = 'none';
+            document.getElementById('stopwatch').classList.add('active');
+        }
+        function showLanding() {
+            document.getElementById('landing').style.display = 'block';
+            document.getElementById('stopwatch').classList.remove('active');
+        }
+        // Init
+        initTheme();
+        loadHistory();
+        upd();
+    </script>
+</body>
+</html>

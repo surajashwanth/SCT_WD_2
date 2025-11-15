@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pro Calculator — Light / Dark (Switch Slider)</title>
+
+  <style>
+    :root{
+      --transition: 240ms cubic-bezier(.2,.9,.3,1);
+      --radius: 12px;
+      --gap: 10px;
+    }
+
+    /* Base layout */
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: 'Roboto', Arial, sans-serif;
+    }
+    body{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* LIGHT THEME (default) */
+    body.light{
+      background: #eef3fb;
+      color: #0f1724;
+    }
+
+    .calculator{
+      width: 400px;
+      max-width: 96vw;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 36px rgba(15,23,36,0.14);
+      background: #ffffff;
+      transition: background var(--transition), box-shadow var(--transition), color var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* DARK THEME */
+    body.dark{
+      background: #0f0f17;
+      color: #e7eef8;
+    }
+    body.dark .calculator{
+      background: linear-gradient(180deg,#1b1b2b,#191924);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+    }
+
+    /* Switch slider (top-right) */
+    .switch-wrap{
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      z-index:5;
+    }
+    .switch-label{
+      font-size: 13px;
+      color: inherit;
+      opacity: 0.85;
+      transition: color var(--transition), opacity var(--transition);
+    }
+
+    .switch{
+      --w:46px;
+      --h:24px;
+      width:var(--w);
+      height:var(--h);
+      border-radius: calc(var(--h) / 2);
+      background: #e6eefb;
+      position: relative;
+      cursor: pointer;
+      transition: background var(--transition);
+      box-shadow: inset 0 0 0 1px rgba(16,24,40,0.04);
+    }
+    .switch::after{
+      content:'';
+      position:absolute;
+      top:2px;
+      left:2px;
+      width:20px;
+      height:20px;
+      border-radius:50%;
+      background:#fff;
+      transition: transform var(--transition);
+      box-shadow: 0 6px 14px rgba(16,24,40,0.12);
+    }
+
+    body.dark .switch{
+      background: linear-gradient(180deg,#33305a,#2a284a);
+    }
+    body.dark .switch::after{
+      transform: translateX(22px);
+      background: #0b1220;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.02);
+    }
+
+    /* Display / preview / history */
+    .display{
+      background: #f2f8ff;
+      color: #0b2b5a;
+      font-size:2.2rem;
+      min-height:56px;
+      border-radius:10px;
+      padding:12px 14px;
+      text-align:right;
+      overflow-x:auto;
+      margin-bottom:8px;
+      transition: background var(--transition), color var(--transition);
+    }
+    body.dark .display{
+      background: #141426;
+      color: #7eeaf6;
+    }
+
+    .preview{
+      font-size:1rem;
+      color: #2563eb;
+      text-align:right;
+      min-height:20px;
+      margin-bottom:8px;
+      opacity:0.9;
+      transition: color var(--transition);
+    }
+    body.dark .preview{ color: #8de7f9; }
+
+    .history{
+      margin-top:12px;
+      background:#f6f9ff;
+      color:#1e293b;
+      padding:10px;
+      border-radius:8px;
+      font-size:0.9rem;
+      max-height:120px;
+      overflow:auto;
+      transition: background var(--transition), color var(--transition);
+    }
+    body.dark .history{
+      background:#21212b;
+      color:#cbd5e1;
+    }
+
+    /* buttons grid */
+    .buttons{
+      margin-top:6px;
+      display:grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap:8px;
+    }
+    button.calc-btn{
+      padding:12px 8px;
+      border-radius:8px;
+      border:0;
+      background:#edf6ff;
+      color:#06243b;
+      font-size:1rem;
+      cursor:pointer;
+      transition: transform 140ms ease, background var(--transition), color var(--transition);
+      box-shadow: 0 6px 10px rgba(14,30,45,0.06);
+    }
+    button.calc-btn:active{ transform: translateY(1px); }
+
+    body.dark button.calc-btn{
+      background:#2b2950;
+      color:#e7e7f1;
+      box-shadow: none;
+    }
+
+    button.calc-btn:hover{
+      filter:brightness(0.95);
+    }
+
+    /* special buttons */
+    button.equals{
+      grid-column: span 6;
+      background: linear-gradient(90deg,#2563eb,#06b6d4);
+      color:white;
+      font-weight:700;
+      font-size:1.05rem;
+      box-shadow: 0 10px 22px rgba(37,99,235,0.18);
+    }
+    body.dark button.equals{
+      background: linear-gradient(90deg,#0ea5c9,#2563eb);
+      box-shadow: 0 10px 22px rgba(6,182,212,0.12);
+    }
+
+    /* Make some buttons visually different (operators) */
+    .op{ background:#e8f0ff; }
+    body.dark .op{ background:#36325f; }
+
+    .wide{
+      grid-column: span 2;
+    }
+
+    @media (max-width:520px){
+      .display{ font-size:1.5rem; min-height:48px; }
+      .switch{ --w:42px; --h:20px; }
+    }
+  </style>
+</head>
+<body class="light">
+  <div class="calculator" role="application" aria-label="Pro Calculator">
+
+    <!-- SWITCH SLIDER TOP-RIGHT -->
+    <div class="switch-wrap" aria-hidden="false">
+      <div class="switch-label" id="switchLabel">Light</div>
+      <div class="switch" id="themeSwitch" role="switch" aria-checked="false" tabindex="0" aria-labelledby="switchLabel"></div>
+    </div>
+
+    <!-- DISPLAY -->
+    <div id="display" class="display" aria-live="polite">0</div>
+    <div id="preview" class="preview" aria-live="polite"></div>
+
+    <!-- BUTTONS (6 columns grid) -->
+    <div class="buttons" id="buttons">
+      <!-- Row: MC MR M+ M- C Back -->
+      <button class="calc-btn op" data-value="MC">MC</button>
+      <button class="calc-btn op" data-value="MR">MR</button>
+      <button class="calc-btn op" data-value="M+">M+</button>
+      <button class="calc-btn op" data-value="M-">M-</button>
+      <button class="calc-btn op" data-value="C">C</button>
+      <button class="calc-btn op" data-value="backspace">⌫</button>
+
+      <!-- Row: sqrt pow ^ ( ) Copy -->
+      <button class="calc-btn" data-value="sqrt(">√</button>
+      <button class="calc-btn" data-value="pow(">x²</button>
+      <button class="calc-btn" data-value="^">^</button>
+      <button class="calc-btn" data-value="(">(</button>
+      <button class="calc-btn" data-value=")">)</button>
+      <button class="calc-btn" id="copy-btn">Copy</button>
+
+      <!-- Row: 7 8 9 ÷ sin cos -->
+      <button class="calc-btn" data-value="7">7</button>
+      <button class="calc-btn" data-value="8">8</button>
+      <button class="calc-btn" data-value="9">9</button>
+      <button class="calc-btn op" data-value="/">÷</button>
+      <button class="calc-btn" data-value="sin(">sin</button>
+      <button class="calc-btn" data-value="cos(">cos</button>
+
+      <!-- Row:4 5 6 × tan % -->
+      <button class="calc-btn" data-value="4">4</button>
+      <button class="calc-btn" data-value="5">5</button>
+      <button class="calc-btn" data-value="6">6</button>
+      <button class="calc-btn op" data-value="*">×</button>
+      <button class="calc-btn" data-value="tan(">tan</button>
+      <button class="calc-btn" data-value="%">%</button>
+
+      <!-- Row:1 2 3 - log ln -->
+      <button class="calc-btn" data-value="1">1</button>
+      <button class="calc-btn" data-value="2">2</button>
+      <button class="calc-btn" data-value="3">3</button>
+      <button class="calc-btn op" data-value="-">−</button>
+      <button class="calc-btn" data-value="log(">log</button>
+      <button class="calc-btn" data-value="ln(">ln</button>
+
+      <!-- Row:0 . + π e Ans -->
+      <button class="calc-btn wide" data-value="0">0</button>
+      <button class="calc-btn" data-value=".">.</button>
+      <button class="calc-btn" data-value="+">+</button>
+      <button class="calc-btn" data-value="PI">π</button>
+      <button class="calc-btn" data-value="E">e</button>
+      <button class="calc-btn" data-value="Ans">Ans</button>
+
+      <!-- Equals -->
+      <button class="calc-btn equals" data-value="=">=</button>
+    </div>
+
+    <div id="history" class="history" aria-live="polite"></div>
+  </div>
+
+  <script>
+    // Elements
+    const body = document.body;
+    const display = document.getElementById('display');
+    const preview = document.getElementById('preview');
+    const historyPanel = document.getElementById('history');
+    const themeSwitch = document.getElementById('themeSwitch');
+    const switchLabel = document.getElementById('switchLabel');
+
+    // State
+    let current = '';
+    let memory = 0;
+    let history = [];
+    let lastAnswer = '';
+
+    // Load theme from localStorage (or default to light)
+    const savedTheme = localStorage.getItem('calcTheme');
+    if (savedTheme === 'dark') {
+      body.classList.remove('light'); body.classList.add('dark');
+      themeSwitch.setAttribute('aria-checked','true');
+      switchLabel.textContent = 'Dark';
+    } else {
+      body.classList.remove('dark'); body.classList.add('light');
+      themeSwitch.setAttribute('aria-checked','false');
+      switchLabel.textContent = 'Light';
+    }
+
+    // Toggle theme function
+    function toggleTheme(toTheme = null){
+      const isDark = toTheme ? (toTheme === 'dark') : !body.classList.contains('dark');
+      if(isDark){
+        body.classList.remove('light'); body.classList.add('dark');
+        themeSwitch.setAttribute('aria-checked','true');
+        switchLabel.textContent = 'Dark';
+        localStorage.setItem('calcTheme','dark');
+      } else {
+        body.classList.remove('dark'); body.classList.add('light');
+        themeSwitch.setAttribute('aria-checked','false');
+        switchLabel.textContent = 'Light';
+        localStorage.setItem('calcTheme','light');
+      }
+    }
+
+    // Make the switch clickable and keyboard accessible
+    themeSwitch.addEventListener('click', () => toggleTheme());
+    themeSwitch.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        toggleTheme();
+      }
+    });
+
+    // Utility update functions
+    function updateDisplay(){ display.textContent = current || '0'; }
+    function updateHistory(){ localStorage.setItem('calcHistory', JSON.stringify(history)); historyPanel.innerHTML = history.slice(-12).map(h => `<div>${h}</div>`).join(''); }
+    function livePreview(){
+      const expr = current.replace(/Ans/g, lastAnswer);
+      const out = evaluate(expr);
+      preview.textContent = (typeof out === 'number' && !isNaN(out)) ? out : (out === 'Error' ? 'Error' : out);
+    }
+
+    // Input handler
+    function handleInput(value){
+      if(value === 'C'){
+        current = ''; preview.textContent = '';
+      } else if(value === 'backspace'){
+        current = current.slice(0,-1);
+      } else if(value === '='){
+        const expr = current.replace(/Ans/g, lastAnswer);
+        const result = evaluate(expr);
+        if(typeof result === 'number' && !isNaN(result)){
+          lastAnswer = result;
+          history.push(`${current} = ${result}`);
+          current = String(result);
+        } else {
+          current = 'Error';
+        }
+        updateHistory();
+      } else if(['M+','M-','MR','MC'].includes(value)){
+        handleMemory(value);
+      } else if(value === 'PI'){
+        current += Math.PI;
+      } else if(value === 'E'){
+        current += Math.E;
+      } else if(value === 'Ans'){
+        current += lastAnswer;
+      } else if(value === '%'){
+        // percent: convert a%b into (a/100)*b behavior is tricky; we'll treat standalone '%' as '/100'
+        current += '/100';
+      } else {
+        current += value;
+      }
+      updateDisplay();
+      livePreview();
+    }
+
+    function handleMemory(value){
+      const num = parseFloat(current);
+      switch(value){
+        case 'M+': memory += (isNaN(num) ? 0 : num); break;
+        case 'M-': memory -= (isNaN(num) ? 0 : num); break;
+        case 'MR': current = String(memory); break;
+        case 'MC': memory = 0; break;
+      }
+    }
+
+    // Expression evaluation (safe-ish)
+    function evaluate(expr){
+      try {
+        if(!expr || expr.trim() === '') return '';
+        // Replace display operators and functions to JS equivalents
+        let e = expr
+          .replace(/÷/g,'/')
+          .replace(/×/g,'*')
+          .replace(/sqrt\(/g,'Math.sqrt(')
+          .replace(/pow\(/g,'Math.pow(')   // pow(x,2)
+          .replace(/sin\(/g,'Math.sin(')
+          .replace(/cos\(/g,'Math.cos(')
+          .replace(/tan\(/g,'Math.tan(')
+          .replace(/log\(/g,'Math.log10(') // log base 10
+          .replace(/ln\(/g,'Math.log(')
+          .replace(/PI/g, `(${Math.PI})`)
+          .replace(/E/g, `(${Math.E})`);
+
+        // caret ^ -> Math.pow for simple patterns a^b (works for integers/floats)
+        e = e.replace(/([0-9\.]+)\s*\^\s*([0-9\.]+)/g, 'Math.pow($1,$2)');
+
+        // final evaluate (Function safer than eval here)
+        const fn = Function('"use strict"; return (' + e + ')');
+        const result = fn();
+        if(result === undefined || result === null || Number.isNaN(result)) return 'Error';
+        if(typeof result === 'number' && !Number.isFinite(result)) return 'Error';
+        return result;
+      } catch(err){
+        return 'Error';
+      }
+    }
+
+    // Attach events to buttons
+    document.querySelectorAll('button[data-value]').forEach(btn => {
+      btn.addEventListener('click', () => handleInput(btn.getAttribute('data-value')));
+    });
+
+    // Copy button
+    const copyBtn = document.getElementById('copy-btn');
+    if(copyBtn){
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(display.textContent).catch(()=>{});
+      });
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      // Map keys to values
+      const allowedNums = /[0-9]/;
+      if(allowedNums.test(e.key)) handleInput(e.key);
+      else if(e.key === 'Enter') handleInput('=');
+      else if(e.key === 'Backspace') handleInput('backspace');
+      else if(e.key === '.') handleInput('.');
+      else if(e.key === '+') handleInput('+');
+      else if(e.key === '-') handleInput('-');
+      else if(e.key === '*') handleInput('*');
+      else if(e.key === '/') handleInput('/');
+      else if(e.key === '(') handleInput('(');
+      else if(e.key === ')') handleInput(')');
+      else if(e.key === '^') handleInput('^');
+      else if(e.key === '%') handleInput('%');
+      else if(e.key.toLowerCase() === 'p') handleInput('PI');
+      else if(e.key.toLowerCase() === 'e') handleInput('E');
+    });
+
+    // Load history from localStorage
+    window.addEventListener('load', () => {
+      const saved = localStorage.getItem('calcHistory');
+      if(saved){
+        try { history = JSON.parse(saved); } catch(e){ history = []; }
+      }
+      updateHistory();
+      updateDisplay();
+      livePreview();
+    });
+
+    // Basic accessibility: announce theme on change (optional)
+    const themeObserver = new MutationObserver(()=> {
+      // no-op, placeholder if you want to announce changes via ARIA later
+    });
+    themeObserver.observe(body, { attributes: true, attributeFilter: ['class'] });
+
+  </script>
+</body>
+</html>
